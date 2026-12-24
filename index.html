@@ -324,7 +324,7 @@
 
       /* Attribution sits at bottom-left of the map; the collapsed
          sheet header now occupies that strip. Push the attribution
-         container above the header so OSM/CARTO/TfI credits stay
+         container above the header so OSM/TfI credits stay
          legible in the default (collapsed) state. ~70px matches the
          measured header height including its drag-handle. */
       .leaflet-bottom.leaflet-left {
@@ -357,21 +357,17 @@
     const LEGEND_ORDER = ['spine', 'orbital', 'local', 'peak', 'radial'];
 
     const map = L.map('map', { preferCanvas: true }).setView([53.345, -6.26], 11);
-    // Move OSM / CARTO / TfI attribution to bottom-left so the
-    // bottom-right corner stays clear (we use that area for future
-    // panel overflow scroll). OSM and CARTO both require the
-    // attribution to be visible and legible, but neither pins its
-    // position - bottom-left meets that bar.
+    // Keep the map credits clear of the panel scroll area.
     map.attributionControl.setPosition('bottomleft');
     window.map = map;
     const renderer = L.canvas({ padding: 0.4 });
 
     L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       {
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> &middot; Data: <a href="https://www.transportforireland.ie/">Transport for Ireland</a> GTFS',
-        subdomains: 'abcd',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; Data: <a href="https://www.transportforireland.ie/">Transport for Ireland</a> GTFS',
+        referrerPolicy: 'strict-origin-when-cross-origin',
         maxZoom: 19,
       }
     ).addTo(map);
