@@ -1,4 +1,5 @@
-data/
+/data/*
+!/data/rollout-phases.json
 __pycache__/
 *.pyc
 .venv/

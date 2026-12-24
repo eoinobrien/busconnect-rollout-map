@@ -856,16 +856,19 @@
       const routePhase = meta.route_phase || {};
       const phaseRouteCounts = meta.phase_route_counts || {};
 
-      // Stable ordering: historical phases first by date, then the
-      // future ones at the bottom. Future phases sort by their leading
-      // number ("8 (Potential)" before "10 (Potential)") and non-
-      // numeric ids ("future") fall to the very end.
+      // Sort provisional quarters chronologically, with undated routes last.
+      const quarter = date => {
+        const match = /^Q([1-4]) (\d{4})$/.exec(date);
+        return match ? Number(match[2]) * 4 + Number(match[1]) : Infinity;
+      };
       const phaseIds = Object.keys(phasesMeta).sort((a, b) => {
         const ia = phasesMeta[a] || {}; const ib = phasesMeta[b] || {};
         const fa = _isFutureDate(ia.date) ? 1 : 0;
         const fb = _isFutureDate(ib.date) ? 1 : 0;
         if (fa !== fb) return fa - fb;
         if (fa === 1) {
+          const delta = quarter(ia.date) - quarter(ib.date);
+          if (delta) return delta;
           const na = parseInt(a, 10);
           const nb = parseInt(b, 10);
           if (!isNaN(na) && !isNaN(nb)) return na - nb;
@@ -942,7 +945,7 @@
           const row = `<div class="row" data-phase="${pid}">
             <div class="row-left">
               <span class="check"></span>
-              <span class="label-text"><span class="phase-id">${pid}</span><span class="phase-date">${info.date}</span></span>
+              <span class="label-text"><span class="phase-id">${info.label || pid}</span><span class="phase-date">${info.date}</span></span>
             </div>
             <span class="row-count">${cnt}</span>
           </div>`;
